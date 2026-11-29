@@ -1,0 +1,2415 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<title>IMPERIAL-V1 | Private Terminal</title>
+<style>
+:root {
+  --black: #101114;
+  --panel: #191b20;
+  --surface: #23252b;
+  --gold: #c7ad79;
+  --gold-light: #ead9b4;
+  --text: #efefed;
+  --muted: #90939c;
+  --line: rgba(255,255,255,.085);
+  --red: #a34550;
+  --green: #83b5a1;
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  background: #08090b;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont,
+    "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-size: 14px;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  min-width: 44px;
+  min-height: 44px;
+}
+button:active {
+  transform: scale(.96);
+  filter: brightness(1.2);
+}
+button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+button, .screen {
+  transition: transform .13s, background-color .15s;
+}
+#phone {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  height: 100vh;
+  height: 100dvh;
+  margin: auto;
+  background: var(--black);
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 600px) {
+  body {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse at center,
+      #2a2927, #08090b 75%);
+  }
+  #phone {
+    height: min(880px, 96dvh);
+    border: 5px solid #34353a;
+    border-radius: 38px;
+    box-shadow: 0 30px 100px #000;
+  }
+}
+.status {
+  flex-shrink: 0;
+  height: 42px;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  background: #101114;
+  z-index: 20;
+  pointer-events: none;
+}
+.status-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.signal {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.signal i {
+  display: block;
+  width: 3px;
+  background: #e5e5e5;
+  border-radius: 1px;
+}
+.battery {
+  width: 24px;
+  height: 12px;
+  border: 1px solid #aaa;
+  border-radius: 3px;
+  padding: 2px;
+  position: relative;
+}
+.battery::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: 3px;
+  width: 2px;
+  height: 4px;
+  background: #aaa;
+}
+.battery i {
+  display: block;
+  width: 98%;
+  height: 100%;
+  background: var(--gold-light);
+  border-radius: 1px;
+}
+#viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--black);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(12px);
+  z-index: 0;
+}
+.screen.active {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+  z-index: 2;
+  animation: appear .2s ease-out;
+}
+@keyframes appear {
+  from { opacity: .4; transform: translateX(10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #38383d transparent;
+  padding: 16px;
+}
+h1,h2,h3,p { margin: 0; }
+h1 { font-size: 26px; font-weight: 500; }
+h2 { font-size: 19px; font-weight: 500; }
+h3 { font-size: 15px; font-weight: 600; }
+p { line-height: 1.8; overflow-wrap: anywhere; }
+small, .muted { color: var(--muted); }
+.gold { color: var(--gold); }
+.eyebrow {
+  color: var(--gold);
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  line-height: 1.8;
+}
+.header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 66px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--black);
+}
+.header-text {
+  flex: 1;
+  min-width: 0;
+}
+.header-text h2 {
+  overflow-wrap: anywhere;
+}
+.icon-button {
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--gold-light);
+}
+svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.bottom-nav {
+  flex-shrink: 0;
+  height: 54px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: #101114;
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  z-index: 30;
+}
+.bottom-nav button {
+  width: 30%;
+  color: #a3a3a8;
+  display: grid;
+  place-items: center;
+}
+.home-pill {
+  width: 78px;
+  height: 4px;
+  border-radius: 5px;
+  background: #e2e2e2;
+  pointer-events: none;
+}
+.card {
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 18px;
+  margin-bottom: 12px;
+}
+.card p {
+  margin-top: 9px;
+  color: #c7c8cd;
+  font-size: 13px;
+}
+.section-label {
+  margin: 22px 0 10px;
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.section-label:first-child { margin-top: 0; }
+.list {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.list-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  padding: 15px 13px;
+  min-height: 68px;
+  border-bottom: 1px solid var(--line);
+}
+.list-row:last-child { border-bottom: 0; }
+button.list-row:hover { background: #24262b; }
+.row-main { flex: 1; min-width: 0; }
+.row-main strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.row-main small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.7;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.chevron { color: #686a71; flex-shrink: 0; }
+.chevron svg { width: 16px; }
+.avatar {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #35373e;
+  color: #bcbec5;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  font-family: Georgia, serif;
+}
+.avatar.w {
+  background: #381e25;
+  color: #e5bdc2;
+  border: 1px solid #79424d;
+}
+.primary {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px;
+  border-radius: 12px;
+  color: #151515;
+  background: var(--gold);
+  font-weight: 600;
+  margin-top: 14px;
+}
+.secondary {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-top: 8px;
+  color: var(--gold-light);
+}
+.tag {
+  display: inline-block;
+  font-size: 10px;
+  color: var(--gold);
+  border: 1px solid #65563d;
+  padding: 4px 7px;
+  border-radius: 5px;
+}
+.empty {
+  text-align: center;
+  padding: 45px 20px;
+  color: var(--muted);
+}
+.empty svg {
+  width: 45px;
+  height: 45px;
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+.empty h2 { color: var(--text); margin-bottom: 10px; }
+.empty p { font-size: 12px; }
+
+/* LOCK SCREEN */
+#lock {
+  background: #101827;
+  overflow: hidden;
+}
+.sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 30% 8%,
+      #303b51 0%, transparent 45%),
+    linear-gradient(180deg,#0b101b,#17243a 50%,#424855);
+  pointer-events: none;
+}
+.sky::before, .sky::after {
+  content: "";
+  position: absolute;
+  width: 160%;
+  height: 36%;
+  left: -30%;
+  border-radius: 50%;
+  background: #8a909d;
+  filter: blur(32px);
+  opacity: .28;
+  transform: rotate(-12deg);
+}
+.sky::before { bottom: 12%; }
+.sky::after { bottom: -12%; opacity: .45; }
+.aircraft-light {
+  position: absolute;
+  top: 72%;
+  left: 64%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #e7a5a0;
+  box-shadow: 0 0 9px 3px #e7a5a066;
+  pointer-events: none;
+}
+.lock-content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 30px 22px 24px;
+  overflow-y: auto;
+}
+.crest {
+  color: var(--gold);
+  width: 72px;
+  height: 48px;
+  margin: 10px auto;
+  pointer-events: none;
+}
+.crest svg { width: 100%; height: 100%; }
+.lock-time {
+  font-size: clamp(56px, 18vw, 78px);
+  font-weight: 200;
+  letter-spacing: -4px;
+  margin-top: 28px;
+}
+.lock-date { color: #d1d3dc; margin-top: 6px; }
+.lock-bottom { margin-top: auto; width: 100%; }
+.unlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  margin: 20px auto 0;
+  width: 100%;
+  padding: 18px;
+  border: 1px solid #ffffff30;
+  border-radius: 18px;
+  background: #ffffff0b;
+  backdrop-filter: blur(12px);
+}
+
+/* HOME WALLPAPER */
+#home { overflow: hidden; }
+.wallpaper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 90% 38%,
+      #9a76432a, transparent 38%),
+    linear-gradient(145deg,#151a22,#302c2c 55%,#0c0d10);
+}
+.wallpaper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,
+    #08090b80, transparent 30%, transparent 58%, #08090bf5);
+}
+.streetlight {
+  position: absolute;
+  width: 15px;
+  height: 120%;
+  top: -10%;
+  background: #d4a867;
+  opacity: .15;
+  filter: blur(12px);
+  transform: rotate(25deg);
+}
+.streetlight.one { left: 12%; }
+.streetlight.two { left: 80%; width: 7px; }
+.portrait {
+  position: absolute;
+  width: 90%;
+  height: 75%;
+  left: 5%;
+  top: 13%;
+  opacity: .87;
+}
+.portrait svg {
+  width: 100%;
+  height: 100%;
+  stroke: none;
+}
+.home-content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 15px 14px;
+  overflow-y: auto;
+}
+.home-brand {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+.home-brand button {
+  color: var(--gold);
+}
+.widgets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.widget {
+  text-align: left;
+  padding: 13px;
+  min-height: 114px;
+  border-radius: 17px;
+  background: #14171dc9;
+  border: 1px solid #ffffff14;
+  backdrop-filter: blur(14px);
+}
+.widget .widget-title {
+  font-size: 10px;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+.widget-value {
+  font-size: 20px;
+  margin: 10px 0 6px;
+  font-weight: 300;
+}
+.widget small { font-size: 10px; line-height: 1.6; }
+.home-space {
+  flex: 1;
+  min-height: 120px;
+}
+.wallpaper-caption {
+  text-align: right;
+  margin: 15px 8px;
+  font-family: Georgia, serif;
+  font-style: italic;
+  color: #c4b6a2;
+  font-size: 11px;
+  line-height: 1.8;
+}
+.dock {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: 3px;
+  padding: 12px 4px 8px;
+  border: 1px solid #ffffff12;
+  background: #15171dd9;
+  border-radius: 23px;
+  backdrop-filter: blur(18px);
+}
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 5px 1px;
+}
+.app-icon {
+  width: 48px;
+  height: 48px;
+  max-width: 100%;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: var(--gold-light);
+  background: linear-gradient(145deg,#373941,#202127);
+  border: 1px solid #ffffff12;
+  box-shadow: 0 3px 9px #0003;
+}
+.app-icon svg { width: 25px; height: 25px; }
+.app-name {
+  font-size: 9px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  max-width: 100%;
+}
+.folder-icon {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 9px;
+}
+.folder-icon i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: #9c8963;
+  opacity: .75;
+}
+.folder-icon i:nth-child(2) { background: #626875; }
+.folder-icon i:nth-child(3) { background: #71605c; }
+.folder-icon i:nth-child(4) { background: #454b56; }
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 18px 8px;
+  padding: 15px 0;
+}
+.app-grid .app-icon { width: 62px; height: 62px; }
+.app-grid .app-name { font-size: 11px; }
+
+/* MESSENGER */
+.chat-banner {
+  text-align: center;
+  padding: 15px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.chat-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 87%;
+}
+.message.mine {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.sender {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.bubble {
+  background: #282b32;
+  border-radius: 4px 17px 17px 17px;
+  padding: 13px 15px;
+  line-height: 1.75;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.mine .bubble {
+  background: #bba16e;
+  color: #181613;
+  border-radius: 17px 4px 17px 17px;
+}
+.message-time {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.chat-footer {
+  padding: 14px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+.attachment {
+  display: block;
+  text-align: left;
+  padding: 5px;
+  background: #26282e;
+  border-radius: 14px;
+  width: 230px;
+  max-width: 100%;
+}
+.attachment small { display: block; padding: 8px; }
+.sunset {
+  aspect-ratio: 16/10;
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg,
+    #282b48,#775266 45%,#ce8c68 73%,#383342 74%,#171b28);
+}
+.sunset::before {
+  content: "";
+  position: absolute;
+  width: 35px;
+  height: 35px;
+  background: #f4c89d;
+  border-radius: 50%;
+  left: 64%;
+  top: 40%;
+  box-shadow: 0 0 40px #efb47d66;
+  pointer-events: none;
+}
+.sunset::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,
+    #17191f 0 5%, transparent 5% 94%, #17191f 94%);
+  border-bottom: 12px solid #181a20;
+  pointer-events: none;
+}
+
+/* GALLERY */
+.album-grid, .photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+}
+.album, .photo {
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  overflow: hidden;
+  background: var(--panel);
+  border-radius: 15px;
+  border: 1px solid var(--line);
+}
+.album-info { padding: 12px; }
+.album-info small { display: block; margin-top: 5px; }
+.art {
+  aspect-ratio: 1;
+  position: relative;
+  overflow: hidden;
+  background: #24252a;
+  display: grid;
+  place-items: center;
+  color: #c7b48e;
+}
+.art svg { width: 58%; height: 58%; stroke-width: 1; }
+.art.w {
+  background: radial-gradient(ellipse at 70% 20%,
+    #73504c,#2e242a 45%,#15161a);
+}
+.art.wrist {
+  background: linear-gradient(145deg,#25262b,#443b3d);
+}
+.art.glasses {
+  background: linear-gradient(135deg,#45454a,#121317);
+}
+.art.lighter {
+  background: radial-gradient(ellipse at 60% 50%,
+    #9e794f44,#1c1d22 65%);
+}
+.art.rest {
+  background: linear-gradient(145deg,#5a4946,#211d22 60%);
+}
+.art.duchess {
+  background: linear-gradient(180deg,#2e394a,#111722);
+}
+.art.blueprint {
+  background-color: #172637;
+  background-image:
+    linear-gradient(#a2b5c211 1px,transparent 1px),
+    linear-gradient(90deg,#a2b5c211 1px,transparent 1px);
+  background-size: 15px 15px;
+}
+.art.night {
+  background:
+    radial-gradient(circle at 22% 70%,#d6b87b 1px,transparent 2px),
+    radial-gradient(circle at 45% 65%,#d6b87b 1px,transparent 2px),
+    radial-gradient(circle at 72% 85%,#d6b87b 1px,transparent 2px),
+    linear-gradient(170deg,#101827,#333744);
+}
+.art-large { border-radius: 18px; margin-bottom: 18px; }
+.photo-caption {
+  padding: 10px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.photo-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+.photo-actions button {
+  flex: 1;
+  background: var(--surface);
+  border-radius: 12px;
+}
+.secure-mark {
+  width: 85px;
+  height: 85px;
+  border: 1px solid #685a43;
+  border-radius: 50%;
+  margin: 10px auto 25px;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+}
+.secure-mark svg { width: 38px; height: 38px; }
+
+/* OTHER APPS */
+.metric {
+  font-size: 33px;
+  font-weight: 300;
+  color: var(--gold-light);
+  margin: 10px 0;
+}
+.storage-bar {
+  height: 7px;
+  background: #35373e;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+.storage-bar i {
+  display: block;
+  height: 100%;
+  width: 9%;
+  background: var(--gold);
+}
+.ecg {
+  width: 100%;
+  height: 75px;
+  color: var(--green);
+  margin: 15px 0;
+}
+.ecg svg { width: 100%; height: 100%; }
+.note-paper {
+  background: #1c1d21;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 23px 20px;
+  line-height: 2;
+}
+.note-paper p {
+  white-space: pre-wrap;
+  line-height: 2.1;
+  margin-top: 20px;
+}
+.credit-card {
+  background: linear-gradient(135deg,#343539,#08090b 65%);
+  border: 1px solid #69604e;
+  border-radius: 19px;
+  padding: 25px;
+  min-height: 190px;
+  margin-bottom: 20px;
+}
+.credit-chip {
+  width: 36px;
+  height: 28px;
+  border-radius: 5px;
+  border: 1px solid #c4b184;
+  background: linear-gradient(135deg,#99845e,#d5c29b);
+  margin: 22px 0;
+}
+.music-cover {
+  width: 75%;
+  max-width: 260px;
+  aspect-ratio: 1;
+  margin: 18px auto 25px;
+  background: linear-gradient(145deg,#5a5348,#18191d 65%);
+  border: 1px solid #ffffff15;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+}
+.vinyl {
+  width: 76%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,#141518 0px,#141518 3px,#27282c 4px,#141518 5px);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 20px #0008;
+}
+.vinyl::after {
+  content: "JAZZ";
+  display: grid;
+  place-items: center;
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #b59b70;
+  color: #26201a;
+  font-family: Georgia,serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+.record-meta {
+  text-align: center;
+  margin-bottom: 25px;
+}
+.notice {
+  border-left: 2px solid var(--gold);
+  padding: 12px 14px;
+  background: #c7ad7909;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.8;
+  margin: 12px 0;
+}
+.search-box {
+  background: var(--surface);
+  padding: 14px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+.search-box svg { width: 18px; height: 18px; }
+</style>
+</head>
+
+<body>
+<main id="phone">
+  <div class="status" aria-hidden="true">
+    <span id="statusTime">00:00</span>
+    <div class="status-right">
+      <span style="color:var(--gold);font-size:9px">SECURE</span>
+      <div class="signal">
+        <i style="height:4px"></i>
+        <i style="height:6px"></i>
+        <i style="height:9px"></i>
+        <i style="height:12px"></i>
+      </div>
+      <span>98%</span>
+      <span class="battery"><i></i></span>
+    </div>
+  </div>
+
+  <div id="viewport">
+    <section id="lock" class="screen active"></section>
+    <section id="home" class="screen"></section>
+    <section id="page" class="screen"></section>
+  </div>
+
+  <nav class="bottom-nav" aria-label="시스템 탐색">
+    <button data-action="back" aria-label="뒤로 가기">
+      <svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>
+    </button>
+    <button data-action="home" aria-label="홈 화면">
+      <span class="home-pill"></span>
+    </button>
+    <button data-action="lock" aria-label="화면 잠금">
+      <svg viewBox="0 0 24 24">
+        <rect x="6" y="10" width="12" height="10" rx="2"/>
+        <path d="M9 10V7a3 3 0 0 1 6 0v3"/>
+      </svg>
+    </button>
+  </nav>
+</main>
+
+<script>
+"use strict";
+
+/* ==========================================
+   IMPERIAL-V1
+   Offline fictional terminal archive
+   ========================================== */
+
+const icons = {
+  back: '<path d="m15 5-7 7 7 7"/>',
+  next: '<path d="m9 5 7 7-7 7"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  unlock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0"/>',
+  phone: '<path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a14 14 0 0 1-7-7l2-2Z"/>',
+  chat: '<path d="M21 11a8 8 0 0 1-8 8H9l-6 3 2-6a8 8 0 0 1-2-5 8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M7 10h10M7 14h6"/>',
+  gallery: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m3 17 6-5 4 4 3-6 5 7"/>',
+  note: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+  music: '<path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/>',
+  alarm: '<circle cx="12" cy="13" r="8"/><path d="M12 8v5l3 2M4 3 1 6M20 3l3 3M6 20l-2 2M18 20l2 2"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h2M14 14h2M8 17h2"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="m10 2-1 3-3 1-3-1-2 4 3 2v2l-3 2 2 4 3-1 3 1 1 3h4l1-3 3-1 3 1 2-4-3-2v-2l3-2-2-4-3 1-3-1-1-3Z" transform="translate(1 1) scale(.92)"/>',
+  wind: '<path d="M2 8h13a3 3 0 1 0-3-3M2 12h18a2 2 0 1 1-2 2M2 16h10a3 3 0 1 1-3 3"/>',
+  heart: '<path d="M2 8c0-6 8-7 10-1 2-6 10-5 10 1 0 5-10 12-10 12S2 13 2 8Z"/><path d="M4 12h4l2-4 3 8 2-4h5"/>',
+  ship: '<path d="m12 2 3 7 8 6-8-2-3 9-3-9-8 2 8-6Z"/>',
+  plane: '<path d="m12 2 2 8 8 5v2l-8-2v4l3 2v1l-5-1-5 1v-1l3-2v-4l-8 2v-2l8-5Z"/>',
+  building: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/>',
+  bag: '<rect x="4" y="7" width="16" height="14" rx="2"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/>',
+  dining: '<path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M18 3c-4 4-4 8 0 10v8M18 3v10"/>',
+  card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 9h20M6 15h4"/>',
+  search: '<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+  glasses: '<rect x="2" y="8" width="8" height="7" rx="3"/><rect x="14" y="8" width="8" height="7" rx="3"/><path d="M10 10q2-2 4 0M3 7l2-3M21 7l-2-3M8 6h8"/>',
+  lighter: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M7 9h10M9 5h6M9 19h6"/>',
+  wrist: '<path d="M7 22 5 13l2-5 2-5q2-2 3 1v6l5-5q3-1 2 2l-3 7-2 8Z"/><path d="m6 17 9 1"/>',
+  rest: '<path d="M2 20h20M3 20V7M3 16h18v4M4 13h5q3 0 3 3M12 16v-5h5q4 0 4 5"/>',
+  city: '<path d="M2 21V11h5v10M7 21V4h6v17M13 21V8h5v13M18 21V13h4v8M2 21h20M9 8h2M9 12h2M15 12h1"/>',
+  shield: '<path d="m12 2 9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6Z"/><path d="m8 12 3 3 5-6"/>',
+  apps: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
+  file: '<path d="M5 3h9l5 5v13H5Z"/><path d="M14 3v5h5M8 12h8M8 16h8"/>'
+};
+
+function icon(name) {
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    (icons[name] || icons.file) + '</svg>';
+}
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+const crest = `
+<div class="crest">
+<svg viewBox="0 0 100 60">
+  <path d="M50 8 57 25 91 13 76 35 58 40 50 54 42 40 24 35 9 13 43 25Z"/>
+  <path d="M17 20 38 33M83 20 62 33M50 15v32"/>
+  <path d="m42 4 8 4 8-4"/>
+</svg>
+</div>`;
+
+const contacts = [
+  {
+    id: "wit",
+    name: "나의 주군",
+    sub: "한주현",
+    initial: "W",
+    pinned: true,
+    notify: "알림 켜짐",
+    messages: [
+      ["other", "오늘 저녁 늦어?"],
+      ["mine", "네가 원하면 지금 당장 모든 일정을 취소할 수도 있는데."],
+      ["other", "됐거든. 일이나 해, 황제 폐하."],
+      ["mine", "아가. 말투가 그게 뭐야. 이따 밤에 보자. 기대해도 좋아."]
+    ],
+    attachment: true
+  },
+  {
+    id: "adjutant",
+    name: "이정호 부관",
+    initial: "이",
+    notify: "알림 꺼짐",
+    messages: [
+      ["other", "사령관님, E-34 활주로 정비 및 폴라리스 기체 점검 완료했습니다."],
+      ["mine", "수고했다. 퇴근해."]
+    ]
+  },
+  {
+    id: "hera",
+    name: "차주연 (헤라)",
+    initial: "H",
+    notify: "무음",
+    messages: [
+      ["other", "주한성, 너 요즘 얼굴 보기 힘들다? 가이드랑 연애하느라 바쁘신가 봐?"],
+      ["mine", "알면 조용히 해. 다음 작전 브리핑 자료나 넘겨."]
+    ]
+  },
+  {
+    id: "mustang",
+    name: "서재훈 (머스탱)",
+    initial: "M",
+    notify: "무음",
+    unread: 1,
+    messages: [
+      ["other", "선배님, 제4부대 폭격 구역이랑 겹치는데요. 양보 좀 하시죠?", "오전 11:20"]
+    ]
+  }
+];
+
+const calls = [
+  {
+    name: "나의 주군 (한주현)",
+    type: "수신",
+    date: "어제 18:10",
+    duration: "14분 22초",
+    detail: "통화 목록 최상단 고정.",
+    pinned: true
+  },
+  {
+    name: "이정호 부관",
+    type: "발신",
+    date: "어제 17:50",
+    duration: "18초",
+    detail: "용건만 짧고 간결하게 지시하고 종료."
+  },
+  {
+    name: "서재훈 (머스탱)",
+    type: "부재중",
+    date: "3일 전",
+    duration: "2통",
+    detail: "콜백하지 않음."
+  },
+  {
+    name: "차주연 (헤라)",
+    type: "수신",
+    date: "5일 전",
+    duration: "3분 05초",
+    detail: "합동 작전 구역 조율."
+  },
+  {
+    name: "한재준 (제스테)",
+    type: "발신",
+    date: "지난주",
+    duration: "45초",
+    detail: "주현의 안부를 묻는 처남에게 “내 옆에서 아주 잘 자고 있으니 신경 꺼라”고 답한 뒤 일방적으로 종료."
+  }
+];
+
+const photos = {
+  w: [
+    {
+      title: "손목",
+      art: "wrist",
+      icon: "wrist",
+      desc: "한주현이 가죽 장갑을 벗는 순간 드러난 하얀 손목."
+    },
+    {
+      title: "선글라스",
+      art: "glasses",
+      icon: "glasses",
+      desc: "한성의 선글라스를 꽂아 둔 한주현의 수트 재킷 포켓."
+    },
+    {
+      title: "은색 지포라이터",
+      art: "lighter",
+      icon: "lighter",
+      desc: "은색 지포라이터로 담배에 불을 붙이며 눈을 가늘게 뜨는 한주현."
+    },
+    {
+      title: "잠든 뒷모습",
+      art: "rest",
+      icon: "rest",
+      desc: "정사 후 지쳐 잠든 한주현의 나른한 뒷모습."
+    },
+    {
+      title: "목선",
+      art: "w",
+      icon: "user",
+      desc: "붉은 자국이 남은 한주현의 목선."
+    }
+  ],
+  stratosphere: [
+    {
+      title: "Duchess",
+      art: "duchess",
+      icon: "ship",
+      desc: "제2기동폭격부대의 부유전함 Duchess 외관."
+    },
+    {
+      title: "Polaris",
+      art: "blueprint",
+      icon: "plane",
+      desc: "개인 경비행기 폴라리스의 기체 도면."
+    },
+    {
+      title: "상공의 야경",
+      art: "night",
+      icon: "city",
+      desc: "상공에서 내려다본 도시의 야경."
+    }
+  ]
+};
+
+const notes = [
+  {
+    title: "주현 사이즈",
+    preview: "수트 · 구두 · 반지",
+    body: "수트 44\n어깨선 수선 필수.\n\n구두 235mm\n\n반지\n왼손 약지 7호\n오른손 약지 7.5호"
+  },
+  {
+    title: "주의사항",
+    preview: "전투 복귀 시 확인할 것",
+    body: "피나 상처 보는 것 극도로 싫어함.\n\n전투 복귀 시 제복에 피 묻었으면 무조건 갈아입고 대면할 것.\n\n집안일 시키지 말 것."
+  }
+];
+
+const searches = [
+  {
+    title: "손발 차가운 체질 개선법",
+    detail: "최근 검색 기록. 검색 결과 및 방문 페이지는 제공되지 않음."
+  },
+  {
+    title: "가이드 체력 소모 후 회복식",
+    detail: "최근 검색 기록. 검색 결과 및 방문 페이지는 제공되지 않음."
+  },
+  {
+    title: "STAR-EYE 파파라치 법적 처벌 수위 및 언론사 매수 절차",
+    detail: "검색 직후 이정호 부관에게 전화해 처리 완료."
+  }
+];
+
+const bookmarks = [
+  {
+    title: "고서적 경매 사이트",
+    detail: "지인의 서점 전용 페이지."
+  },
+  {
+    title: "국제 항공기 딜러 포털",
+    detail: "저장된 항공기 관련 북마크."
+  }
+];
+
+const events = [
+  {
+    title: "페어링 기념일",
+    date: "04.15",
+    detail: "한성이 직접 등록한 개인 일정."
+  },
+  {
+    title: "주현 생일",
+    date: "매년",
+    detail: "한성이 직접 등록한 개인 일정. 원본 기록에는 날짜가 명시되지 않음."
+  },
+  {
+    title: "폴라리스 정기 점검일",
+    date: "정기 일정",
+    detail: "한성이 직접 등록한 개인 일정. 구체적인 점검 주기는 기록에 없음."
+  }
+];
+
+const concierge = [
+  {
+    title: "리미티드 컨버터블",
+    sub: "1960년대 복각 · 인도 완료",
+    detail: "1960년대 복각 리미티드 컨버터블 인도 완료."
+  },
+  {
+    title: "여성용 스틸레토 힐",
+    sub: "와인색 · 235mm · 수선 문의",
+    detail: "여성용 와인색 스틸레토 힐(235mm) 수선 문의."
+  }
+];
+
+const artists = [
+  {
+    name: "Chet Baker",
+    korean: "쳇 베이커",
+    detail: "낮고 나른한 재즈 트랙. 드라이브 및 집무실 휴식 시 감상."
+  },
+  {
+    name: "Bill Evans",
+    korean: "빌 에반스",
+    detail: "차분한 재즈 트랙. 드라이브 및 집무실 휴식 시 감상."
+  }
+];
+
+/* ==========================================
+   UI HELPERS
+   ========================================== */
+
+function app(name, symbol, route, folder = false) {
+  return `
+  <button class="app" data-open="${esc(route)}">
+    <span class="app-icon ${folder ? "folder-icon" : ""}">
+      ${folder ? "<i></i><i></i><i></i><i></i>" : icon(symbol)}
+    </span>
+    <span class="app-name">${esc(name)}</span>
+  </button>`;
+}
+
+function row(title, sub, symbol, route, options = {}) {
+  const leading = options.avatar
+    ? `<span class="avatar ${options.w ? "w" : ""}">${esc(options.avatar)}</span>`
+    : `<span class="avatar">${icon(symbol)}</span>`;
+
+  return `
+  <button class="list-row" data-open="${esc(route)}">
+    ${leading}
+    <span class="row-main">
+      <strong ${options.red ? 'style="color:#d47d87"' : ""}>
+        ${esc(title)}
+      </strong>
+      ${sub ? `<small>${esc(sub)}</small>` : ""}
+    </span>
+    ${options.trailing
+      ? `<span class="tag">${esc(options.trailing)}</span>`
+      : `<span class="chevron">${icon("next")}</span>`}
+  </button>`;
+}
+
+function card(title, content, label = "") {
+  return `
+  <div class="card">
+    ${label ? `<div class="eyebrow">${esc(label)}</div>` : ""}
+    <h3>${esc(title)}</h3>
+    <p>${esc(content)}</p>
+  </div>`;
+}
+
+function list(content) {
+  return `<div class="list">${content}</div>`;
+}
+
+function section(title) {
+  return `<div class="section-label">${esc(title)}</div>`;
+}
+
+function empty(symbol, title, description) {
+  return `
+  <div class="empty">
+    ${icon(symbol)}
+    <h2>${esc(title)}</h2>
+    <p>${esc(description)}</p>
+  </div>`;
+}
+
+function page(title, subtitle, content, footer = "") {
+  document.getElementById("page").innerHTML = `
+    <header class="header">
+      <button class="icon-button" data-action="back" aria-label="뒤로 가기">
+        ${icon("back")}
+      </button>
+      <div class="header-text">
+        <div class="eyebrow">${esc(subtitle)}</div>
+        <h2>${esc(title)}</h2>
+      </div>
+    </header>
+    <div class="scroll">${content}</div>
+    ${footer}`;
+}
+
+function detail(title, subtitle, symbol, description) {
+  page(title, subtitle, `
+    <div class="empty" style="padding-bottom:25px">
+      ${icon(symbol)}
+      <h2>${esc(title)}</h2>
+    </div>
+    ${card("기록", description)}
+    <button class="secondary" data-action="back">목록으로 돌아가기</button>
+  `);
+}
+
+function art(item, large = false) {
+  return `
+  <div class="art ${esc(item.art)} ${large ? "art-large" : ""}">
+    ${icon(item.icon)}
+  </div>`;
+}
+
+/* ==========================================
+   LOCK & HOME
+   ========================================== */
+
+function renderLock() {
+  document.getElementById("lock").innerHTML = `
+    <div class="sky"></div>
+    <div class="aircraft-light"></div>
+    <div class="lock-content">
+      ${crest}
+      <div class="eyebrow">FEARLESS · IMPERIAL-V1</div>
+      <div id="lockTime" class="lock-time">00:00</div>
+      <div id="lockDate" class="lock-date"></div>
+      <div class="lock-bottom">
+        <div class="eyebrow">3,000 M ABOVE GROUND</div>
+        <p style="font-size:11px;color:#b3b9c6;margin-top:7px">
+          구름 아래, 폴라리스의 미등.
+        </p>
+        <button class="unlock" data-action="unlock">
+          ${icon("unlock")}
+          <span>단말기 열기</span>
+          <small>PRIVATE ARCHIVE ACCESS</small>
+        </button>
+      </div>
+    </div>`;
+  updateClock();
+}
+
+function renderHome() {
+  document.getElementById("home").innerHTML = `
+    <div class="wallpaper">
+      <div class="streetlight one"></div>
+      <div class="streetlight two"></div>
+      <div class="portrait">
+        <svg viewBox="0 0 320 480" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#d3b8a3"/>
+              <stop offset="1" stop-color="#8b7168"/>
+            </linearGradient>
+            <linearGradient id="coat" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#656064"/>
+              <stop offset="1" stop-color="#25262b"/>
+            </linearGradient>
+          </defs>
+          <path d="M190 45Q285 20 295 125L310 430 240 450 190 150Z"
+            fill="#17191e"/>
+          <path d="M175 125Q235 80 253 151L272 278 222 285Z"
+            fill="#141419"/>
+          <path d="M171 235Q154 260 151 292L220 315 233 232Z"
+            fill="url(#skin)"/>
+          <path d="M148 97Q202 73 227 126Q246 177 217 219
+            Q201 246 174 245Q152 237 144 220L132 211
+            143 202 128 195 143 175Q129 124 148 97Z"
+            fill="url(#skin)"/>
+          <path d="M136 166Q106 99 163 72Q223 49 245 111
+            Q258 149 235 213L219 247 217 158Q196 121 149 139Z"
+            fill="#111216"/>
+          <path d="M144 176Q157 183 171 174"
+            fill="none" stroke="#30272a" stroke-width="2.4"/>
+          <path d="m147 178-4 4m9-3-3 5m9-5-1 5"
+            stroke="#30272a" stroke-width="1.5"/>
+          <path d="M135 211Q146 207 154 212Q144 217 137 215Z"
+            fill="#813d46"/>
+          <path d="M116 286Q160 251 205 274L256 288
+            Q294 320 314 480H30Q47 342 116 286Z"
+            fill="url(#coat)"/>
+          <path d="m114 286 67 87 35-98M181 373l-19 107"
+            stroke="#777176" stroke-width="2" fill="none"/>
+          <path d="M91 328Q180 360 261 322"
+            stroke="#81797b" stroke-width="1.2" fill="none"/>
+        </svg>
+      </div>
+    </div>
+    <div class="home-content">
+      <div class="home-brand">
+        <div>
+          <div class="eyebrow">IMPERIAL-V1</div>
+          <small style="font-size:10px">SECOND MOBILE BOMBARDMENT UNIT</small>
+        </div>
+        <button class="icon-button" data-open="settings" aria-label="단말기 설정">
+          ${icon("settings")}
+        </button>
+      </div>
+
+      <div class="widgets">
+        <button class="widget" data-open="weather">
+          <div class="widget-title">E-34 AIRSTRIP</div>
+          <div class="widget-value">${icon("wind")} E-34</div>
+          <small>기상 관측 시스템<br>관측 기록 열람</small>
+        </button>
+        <button class="widget" data-open="biometric">
+          <div class="widget-title">W · BIOMETRIC</div>
+          <div class="widget-value" style="color:#b7cbbf">
+            ${icon("heart")} LINK
+          </div>
+          <small>한주현 · 생체 신호<br>심박수 / 체온</small>
+        </button>
+      </div>
+
+      <div class="home-space"></div>
+      <div class="wallpaper-caption">
+        조수석에서 잠든 한주현.<br>
+        <span style="font-size:9px;opacity:.7">WALLPAPER · ILLUSTRATED ARCHIVE</span>
+      </div>
+
+      <div class="dock">
+        ${app("Stratosphere", "ship", "stratosphere", true)}
+        ${app("Private", "bag", "private", true)}
+        ${app("메신저", "chat", "messenger")}
+        ${app("전화", "phone", "calls")}
+        ${app("앱 보관함", "apps", "library")}
+      </div>
+    </div>`;
+}
+
+/* ==========================================
+   APP RENDERERS
+   ========================================== */
+
+function renderMessenger() {
+  page("FEARLESS", "Encrypted Messenger", `
+    ${list(row("내 프로필", "기본 프로필 · 상태메시지 없음",
+      "user", "profile"))}
+    ${section("Conversations")}
+    ${list(contacts.map(c => {
+      const last = c.messages[c.messages.length - 1][1];
+      return row(
+        c.name,
+        (c.pinned ? "고정됨 · " : "") + last,
+        "chat",
+        "chat:" + c.id,
+        {
+          avatar: c.initial,
+          w: c.id === "wit",
+          trailing: c.unread ? "미열람 1" : ""
+        }
+      );
+    }).join(""))}
+    <div class="notice">
+      한주현의 연락만 소리 및 진동 허용.<br>
+      그 외 대화는 무음이며 시스템 알림 배지는 숨김 처리됩니다.
+    </div>
+  `);
+}
+
+function renderChat(id) {
+  const c = contacts.find(item => item.id === id);
+  if (!c) return renderMissing();
+
+  const messages = c.messages.map(m => `
+    <div class="message ${m[0] === "mine" ? "mine" : ""}">
+      ${m[0] !== "mine"
+        ? `<span class="sender">${esc(c.sub || c.name)}</span>`
+        : ""}
+      <div class="bubble">${esc(m[1])}</div>
+      ${m[2] ? `<span class="message-time">${esc(m[2])}</span>` : ""}
+    </div>
+  `).join("");
+
+  page(c.name, c.notify, `
+    <div class="chat-banner">
+      ${icon("lock")}<br>
+      종단간 암호화된 대화 기록
+    </div>
+    <div class="chat-scroll">
+      ${messages}
+      ${c.attachment ? `
+        <div class="message mine">
+          <button class="attachment" data-open="sunset">
+            <div class="sunset"></div>
+            <small>Duchess · 함교에서 찍은 노을</small>
+          </button>
+        </div>` : ""}
+    </div>
+  `, `<div class="chat-footer">보관된 대화 · 읽기 전용</div>`);
+}
+
+function renderCalls() {
+  page("통화 기록", "Recent Calls", `
+    ${list(calls.map((c,i) => row(
+      c.name,
+      `${c.type} · ${c.date} · ${c.duration}`,
+      "phone",
+      "call:" + i,
+      {
+        red: c.type === "부재중",
+        trailing: c.pinned ? "고정" : ""
+      }
+    )).join(""))}
+  `);
+}
+
+function renderCall(index) {
+  const c = calls[index];
+  if (!c) return renderMissing();
+
+  page(c.name, "Call Information", `
+    <div class="empty" style="padding-bottom:20px">
+      ${icon("phone")}
+      <h2>${esc(c.name)}</h2>
+      <p>${esc(c.type)} 통화</p>
+    </div>
+    ${card("통화 시각", c.date)}
+    ${card("통화 시간 / 횟수", c.duration)}
+    ${card("기록", c.detail)}
+    ${c.pinned ? '<div class="notice">통화 목록 최상단에 고정됨.</div>' : ""}
+  `);
+}
+
+function renderGallery() {
+  page("사진첩", "Private Gallery", `
+    <div class="card">
+      <div class="eyebrow">Total Library</div>
+      <div class="metric">142 <small style="font-size:13px">photos</small></div>
+      <p>W · 118장 / Stratosphere · 24장</p>
+    </div>
+    ${section("Albums")}
+    <div class="album-grid">
+      <button class="album" data-open="album:w">
+        ${art({art:"w",icon:"lock"})}
+        <div class="album-info">
+          <h3>W</h3>
+          <small>118장 · 암호 잠금</small>
+        </div>
+      </button>
+      <button class="album" data-open="album:stratosphere">
+        ${art({art:"duchess",icon:"ship"})}
+        <div class="album-info">
+          <h3>Stratosphere</h3>
+          <small>24장</small>
+        </div>
+      </button>
+    </div>
+    <div class="notice">
+      전체 사진 수는 원본 기록을 따릅니다.
+      제공된 대표 사진 묘사만 열람할 수 있으며 실제 이미지 대신
+      상징적인 일러스트를 사용합니다.
+    </div>
+  `);
+}
+
+const authorized = {
+  album: false,
+  notes: false
+};
+
+function renderAuth(type) {
+  const isAlbum = type === "album";
+  page(isAlbum ? "W" : "보안 메모", "Restricted Access", `
+    <div class="empty">
+      <div class="secure-mark">${icon("lock")}</div>
+      <h2>보호된 개인 영역</h2>
+      <p>${isAlbum ? "암호 잠금 앨범 · 118장" : "비밀번호가 설정된 메모장"}</p>
+      <button class="primary" data-action="authorize" data-value="${type}">
+        ${icon("shield")} 열람용 인증
+      </button>
+      <button class="secondary" data-action="back">취소</button>
+      <div class="notice">
+        원본 비밀번호가 제공되지 않아 실제 암호 대신
+        이 아카이브 전용 열람 인증을 사용합니다.
+      </div>
+    </div>
+  `);
+}
+
+function renderAlbum(id) {
+  if (!photos[id]) return renderMissing();
+  if (id === "w" && !authorized.album) {
+    return renderAuth("album");
+  }
+
+  page(id === "w" ? "W" : "Stratosphere",
+    id === "w" ? "118 Photos · Private" : "24 Photos",
+    `
+    ${id === "w" ? '<div class="notice">한주현만을 담은 개인 앨범.</div>' : ""}
+    <div class="photo-grid">
+      ${photos[id].map((item,i) => `
+        <button class="photo" data-open="photo:${id}:${i}">
+          ${art(item)}
+          <div class="photo-caption">${esc(item.title)}</div>
+        </button>
+      `).join("")}
+    </div>
+    <div class="notice">
+      원본에 묘사된 대표 기록 ${photos[id].length}건을 표시합니다.
+      나머지 사진의 내용은 임의로 생성하지 않았습니다.
+    </div>
+  `);
+}
+
+function renderPhoto(albumId, index) {
+  if (albumId === "w" && !authorized.album) {
+    return renderAuth("album");
+  }
+  const album = photos[albumId];
+  const item = album && album[index];
+  if (!item) return renderMissing();
+
+  page(item.title, albumId === "w" ? "W · Private" : "Stratosphere", `
+    ${art(item,true)}
+    <div class="eyebrow">Illustrated Record</div>
+    <div style="margin-top:10px">
+      <p>${esc(item.desc)}</p>
+    </div>
+    <div class="photo-actions">
+      <button data-action="photo-prev" data-album="${albumId}" data-index="${index}">
+        ${icon("back")} 이전
+      </button>
+      <button data-action="photo-next" data-album="${albumId}" data-index="${index}">
+        다음 ${icon("next")}
+      </button>
+    </div>
+    <p class="muted" style="text-align:center;margin-top:14px;font-size:11px">
+      대표 기록 ${index + 1} / ${album.length}
+    </p>
+  `);
+}
+
+function renderNotes() {
+  if (!authorized.notes) return renderAuth("notes");
+
+  page("메모장", "Private Notes · 2 Records", `
+    ${list(notes.map((n,i) =>
+      row(n.title,n.preview,"note","note:" + i)
+    ).join(""))}
+    <button class="secondary" data-action="relock-notes">
+      ${icon("lock")} 메모장 잠그기
+    </button>
+  `);
+}
+
+function renderNote(index) {
+  if (!authorized.notes) return renderAuth("notes");
+  const n = notes[index];
+  if (!n) return renderMissing();
+
+  page(n.title, "Encrypted Memo", `
+    <div class="note-paper">
+      <div class="eyebrow">PERSONAL · IMPERIAL</div>
+      <h1 style="margin-top:15px">${esc(n.title)}</h1>
+      <p>${esc(n.body)}</p>
+    </div>
+    <div class="notice">개인 메모 · 읽기 전용</div>
+  `);
+}
+
+function renderBrowser() {
+  page("인터넷", "Private Browser", `
+    <div class="search-box">
+      ${icon("search")} 저장된 검색 및 방문 기록
+    </div>
+    ${section("최근 검색")}
+    ${list(searches.map((s,i) =>
+      row(s.title,"최근 검색","clock","search:" + i)
+    ).join(""))}
+    ${section("북마크")}
+    ${list(bookmarks.map((b,i) =>
+      row(b.title,b.detail,"globe","bookmark:" + i)
+    ).join(""))}
+    <div class="notice">
+      오프라인 아카이브입니다. 외부 웹사이트에는 접속하지 않습니다.
+    </div>
+  `);
+}
+
+function renderCalendar() {
+  page("캘린더", "Personal Schedule", `
+    <div class="card">
+      <div class="eyebrow">Shared Calendar</div>
+      <h3 style="margin-top:8px">제2기동폭격부대</h3>
+      <p>전투 및 작전 일정은 이정호 부관이 공유 캘린더로 관리합니다.</p>
+    </div>
+    ${section("직접 등록한 일정 · 3")}
+    ${list(events.map((e,i) =>
+      row(e.title,e.date,"calendar","event:" + i)
+    ).join(""))}
+  `);
+}
+
+function renderMusic() {
+  page("음악", "Private Listening", `
+    <div class="music-cover"><div class="vinyl"></div></div>
+    <div class="record-meta">
+      <div class="eyebrow">Recently Played</div>
+      <h1 style="margin:8px 0">Jazz</h1>
+      <small>드라이브 · 집무실 휴식</small>
+    </div>
+    ${list(artists.map((a,i) =>
+      row(a.name,a.korean,"music","artist:" + i)
+    ).join(""))}
+    <div class="notice">
+      제공된 아티스트 기록만 표시합니다.
+      개별 곡명 및 음원 파일은 제공되지 않아 실제 음악은 재생되지 않습니다.
+    </div>
+  `);
+}
+
+function renderWeather() {
+  page("Aero-Weather", "Atmospheric Observation", `
+    <div class="card">
+      <div class="eyebrow">Observation Point</div>
+      <div class="metric">E-34</div>
+      <p>활주로 기상 관측</p>
+    </div>
+    ${section("고도별 관측")}
+    ${list(Array.from({length:10},(_,i) =>
+      row(`${i+1} km`,"기류 및 풍속","wind","altitude:" + (i+1))
+    ).join(""))}
+    <div class="notice">
+      실시간 기상 수치는 원본 기록에 포함되어 있지 않습니다.
+    </div>
+  `);
+}
+
+function renderBiometric() {
+  page("한주현", "W · Biometric Link", `
+    <div class="card">
+      <div class="eyebrow">Personal Biometric Widget</div>
+      <h1 style="margin-top:10px">W</h1>
+      <div class="ecg">
+        <svg viewBox="0 0 300 70" preserveAspectRatio="none">
+          <path d="M0 35H300" stroke-dasharray="4 6"/>
+        </svg>
+      </div>
+      <small>생체 신호 연동 위젯</small>
+    </div>
+    ${list(
+      row("심박수","— BPM","heart","heart-detail") +
+      row("체온","— °C","heart","temperature-detail")
+    )}
+    <div class="notice">
+      실시간 생체 신호 수치는 제공되지 않았습니다.
+      이 화면은 실제 센서나 의료 데이터에 연결되어 있지 않습니다.
+    </div>
+  `);
+}
+
+function renderSettings() {
+  page("설정", "Device Configuration", `
+    <div class="card" style="text-align:center">
+      ${crest}
+      <h1>IMPERIAL-V1</h1>
+      <p>피어리스 특주 티타늄 블랙 에디션</p>
+      <div class="eyebrow" style="margin-top:10px">
+        SECOND MOBILE BOMBARDMENT UNIT
+      </div>
+    </div>
+    ${list(
+      row("기기 정보","Titanium Black Edition","shield","device") +
+      row("배터리","98%","settings","battery") +
+      row("저장공간","180GB / 2TB","file","storage") +
+      row("알림","제한된 알림 허용","chat","notifications") +
+      row("배경화면","잠금화면 · 홈 화면","gallery","wallpapers") +
+      row("보안","개인 영역 접근 관리","lock","security")
+    )}
+    <div class="notice">독립형 캐릭터 기록 아카이브 · 외부 연결 없음</div>
+  `);
+}
+
+function renderConcierge() {
+  page("VVIP Concierge", "Private Client Services", `
+    <div class="card">
+      <div class="eyebrow">Private Client</div>
+      <h1 style="margin-top:12px">IMPERIAL</h1>
+      <p>하이엔드 브랜드 프라이빗 쇼룸 예약 및 전담 딜러 직통 서비스.</p>
+    </div>
+    ${section("최근 이용 내역")}
+    ${list(concierge.map((c,i) =>
+      row(c.title,c.sub,"bag","order:" + i)
+    ).join(""))}
+  `);
+}
+
+function renderFinance() {
+  page("금융", "Private Banking", `
+    <div class="credit-card">
+      <div class="eyebrow">BLACK CARD</div>
+      <div class="credit-chip"></div>
+      <h2 style="letter-spacing:4px">IMPERIAL</h2>
+      <small style="display:block;margin-top:14px">한도 무제한</small>
+    </div>
+    ${list(
+      row("가족 카드","한주현에게 전달된 카드","card","family-card") +
+      row("결제 알림","가족 카드 이용 내역","file","transactions")
+    )}
+  `);
+}
+
+/* ==========================================
+   CENTRAL ROUTER
+   ========================================== */
+
+function renderMissing() {
+  page("기록 없음", "Archive", `
+    ${empty("file","기록을 찾을 수 없습니다.",
+      "해당 기록은 현재 아카이브에 존재하지 않습니다.")}
+    <button class="secondary" data-action="back">뒤로 가기</button>
+  `);
+}
+
+function renderRoute(route) {
+  const parts = route.split(":");
+  const type = parts[0];
+  const key = parts[1];
+  const index = Number(key);
+
+  switch(type) {
+    case "stratosphere":
+      page("Stratosphere","Tactical Applications",`
+        <div class="app-grid">
+          ${app("Duchess Control","ship","duchess")}
+          ${app("FEARLESS Intranet","building","intranet")}
+          ${app("Aero-Weather","wind","weather")}
+        </div>
+        ${card("업무 / 전술","제2기동폭격부대 전술 및 지휘 시스템.")}
+      `);
+      break;
+
+    case "private":
+      page("Private","Personal Applications",`
+        <div class="app-grid">
+          ${app("VVIP Concierge","bag","concierge")}
+          ${app("Private Dining","dining","dining")}
+          ${app("금융","card","finance")}
+        </div>
+        ${card("개인 영역","일상, 금융 및 프라이빗 서비스.")}
+      `);
+      break;
+
+    case "library":
+      page("앱 보관함","Application Library",`
+        ${section("개인 기록")}
+        <div class="app-grid">
+          ${app("사진첩","gallery","gallery")}
+          ${app("메모장","note","notes")}
+          ${app("인터넷","globe","browser")}
+          ${app("캘린더","calendar","calendar")}
+          ${app("음악","music","music")}
+          ${app("알람","alarm","alarm")}
+        </div>
+        ${section("시스템")}
+        <div class="app-grid">
+          ${app("메신저","chat","messenger")}
+          ${app("전화","phone","calls")}
+          ${app("설정","settings","settings")}
+        </div>
+        <div class="notice">설치된 SNS 및 커뮤니티 앱 없음.</div>
+      `);
+      break;
+
+    case "messenger":
+      renderMessenger();
+      break;
+
+    case "chat":
+      renderChat(key);
+      break;
+
+    case "profile":
+      page("내 프로필","FEARLESS Messenger",`
+        <div class="empty">
+          <div class="avatar" style="width:100px;height:100px;margin:0 auto 20px">
+            ${icon("user")}
+          </div>
+          <h2>주한성</h2>
+          <p>IMPERIAL</p>
+        </div>
+        ${card("프로필 사진","설정되지 않음. 기본 회색 배경.")}
+        ${card("상태메시지","공란")}
+      `);
+      break;
+
+    case "calls":
+      renderCalls();
+      break;
+
+    case "call":
+      renderCall(index);
+      break;
+
+    case "sunset":
+      page("함교에서 찍은 노을","Duchess · Attachment",`
+        <div class="sunset" style="aspect-ratio:4/5"></div>
+        ${card("전송 파일","한주현에게 최근 전송한 Duchess 함교의 노을 사진 1장.")}
+        <div class="notice">원본 사진 대신 CSS로 표현한 노을입니다.</div>
+      `);
+      break;
+
+    case "gallery":
+      renderGallery();
+      break;
+
+    case "album":
+      renderAlbum(key);
+      break;
+
+    case "photo":
+      renderPhoto(key,Number(parts[2]));
+      break;
+
+    case "notes":
+      renderNotes();
+      break;
+
+    case "note":
+      renderNote(index);
+      break;
+
+    case "browser":
+      renderBrowser();
+      break;
+
+    case "search":
+      if (!searches[index]) return renderMissing();
+      detail(searches[index].title,"Search History",
+        "search",searches[index].detail);
+      break;
+
+    case "bookmark":
+      if (!bookmarks[index]) return renderMissing();
+      detail(bookmarks[index].title,"Bookmark",
+        "globe",bookmarks[index].detail +
+        "\n원본 URL은 제공되지 않았습니다.");
+      break;
+
+    case "calendar":
+      renderCalendar();
+      break;
+
+    case "event":
+      if (!events[index]) return renderMissing();
+      detail(events[index].title,events[index].date,
+        "calendar",events[index].detail);
+      break;
+
+    case "music":
+      renderMusic();
+      break;
+
+    case "artist":
+      if (!artists[index]) return renderMissing();
+      page(artists[index].name,"Recently Played",`
+        <div class="music-cover"><div class="vinyl"></div></div>
+        <div class="record-meta">
+          <h1>${esc(artists[index].name)}</h1>
+          <small>${esc(artists[index].korean)}</small>
+        </div>
+        ${card("감상 기록",artists[index].detail)}
+        <div class="notice">음원 및 개별 트랙 정보 없음.</div>
+      `);
+      break;
+
+    case "alarm":
+      page("알람","Clock",`
+        ${empty("alarm","설정된 알람 없음",
+          "정확한 생체 리듬에 따라 정해진 시간에 스스로 눈을 뜹니다.")}
+        ${card("예외","주현을 깨워야 할 때만 10분 일찍 일어난다. 그녀의 귀에 직접 속삭이기 위해.")}
+      `);
+      break;
+
+    case "weather":
+      renderWeather();
+      break;
+
+    case "altitude":
+      if (!Number.isInteger(index) || index < 1 || index > 10)
+        return renderMissing();
+      page(`상공 ${index} km`,"Aero-Weather",`
+        ${card("기류","관측 수치 미제공")}
+        ${card("풍속","관측 수치 미제공")}
+        <div class="notice">저장된 실제 기상 관측 데이터가 없습니다.</div>
+      `);
+      break;
+
+    case "biometric":
+      renderBiometric();
+      break;
+
+    case "heart-detail":
+      detail("심박수","W · Biometric Link","heart",
+        "한주현의 실시간 심박수 연동 항목. 실제 측정 수치는 제공되지 않았습니다.");
+      break;
+
+    case "temperature-detail":
+      detail("체온","W · Biometric Link","heart",
+        "한주현의 실시간 체온 연동 항목. 실제 측정 수치는 제공되지 않았습니다.");
+      break;
+
+    case "duchess":
+      page("Duchess Control","Command Interface",`
+        ${art({art:"duchess",icon:"ship"},true)}
+        <div class="eyebrow">Flagship · Duchess</div>
+        <h1 style="margin:10px 0 18px">Duchess</h1>
+        ${list(
+          row("원격 지휘","부유전함 지휘 시스템","ship","command") +
+          row("포메이션 통제","함대 편대 통제","plane","formation") +
+          row("경보 설정","1급 경보 허용","shield","duchess-alert")
+        )}
+        <div class="notice">사용 빈도 최상 · 오프라인 기록 열람 모드</div>
+      `);
+      break;
+
+    case "command":
+      detail("원격 지휘","Duchess Control","ship",
+        "부유전함 Duchess 원격 지휘 기능. 실제 전함 제어 및 작전 명령 전송은 지원하지 않습니다.");
+      break;
+
+    case "formation":
+      detail("포메이션 통제","Duchess Control","plane",
+        "함대 포메이션 통제 기능. 구체적인 편대 배치 및 작전 현황은 기록에 포함되지 않았습니다.");
+      break;
+
+    case "duchess-alert":
+      detail("1급 경보","Duchess Control","shield",
+        "Duchess 메인 시스템의 1급 경보는 소리 및 진동이 허용됩니다.");
+      break;
+
+    case "intranet":
+      page("FEARLESS Intranet","Internal Network",`
+        <div class="card">
+          <div class="eyebrow">Unread Notices</div>
+          <div class="metric">42</div>
+          <p>읽지 않은 사내 공지</p>
+        </div>
+        ${list(
+          row("미열람 공지","42개","file","notices") +
+          row("지부장 K","결재 요청","file","approval")
+        )}
+      `);
+      break;
+
+    case "notices":
+      detail("미열람 공지 42개","FEARLESS Intranet","file",
+        "읽지 않은 공지가 42개 있습니다. 개별 공지 제목과 본문은 제공되지 않았습니다.");
+      break;
+
+    case "approval":
+      detail("지부장 K","Approval Requests","file",
+        "지부장 K의 결재 요청은 종종 읽은 뒤 응답하지 않습니다. 개별 결재 문서는 제공되지 않았습니다.");
+      break;
+
+    case "concierge":
+      renderConcierge();
+      break;
+
+    case "order":
+      if (!concierge[index]) return renderMissing();
+      detail(concierge[index].title,"VVIP Concierge","bag",
+        concierge[index].detail);
+      break;
+
+    case "dining":
+      page("Private Dining","Exclusive Catering",`
+        <div class="card">
+          <div class="eyebrow">Recent Catering</div>
+          <h1 style="margin:12px 0">70F</h1>
+          <p>제2기동폭격부대 집무실</p>
+        </div>
+        ${list(row("긴급 케이터링","최근 이용 내역",
+          "dining","dining-order"))}
+      `);
+      break;
+
+    case "dining-order":
+      page("긴급 케이터링","Private Dining",`
+        ${card("배송 장소","제2기동폭격부대 집무실 70층")}
+        ${section("주문 내역")}
+        ${card("최상급 안심 스테이크","긴급 공수")}
+        ${card("백트러플 파스타","긴급 공수")}
+      `);
+      break;
+
+    case "finance":
+      renderFinance();
+      break;
+
+    case "family-card":
+      detail("가족 카드","Private Banking","card",
+        "한주현에게 건넨 가족 카드. 그녀의 결제 알림을 확인할 때마다 한성은 만족스러운 미소를 짓곤 합니다.");
+      break;
+
+    case "transactions":
+      page("결제 내역","Private Banking",`
+        ${empty("card","가족 카드 이용 기록",
+          "가족 카드의 결제 내역이 간간이 기록됩니다.")}
+        <div class="notice">
+          개별 결제 금액, 가맹점 및 일시는 제공되지 않았습니다.
+        </div>
+      `);
+      break;
+
+    case "settings":
+      renderSettings();
+      break;
+
+    case "device":
+      page("기기 정보","IMPERIAL-V1",`
+        ${card("모델","피어리스 특주 티타늄 블랙 에디션")}
+        ${card("외관","케이스 미사용. 지문이나 미세한 흠집 하나 없이 서늘하고 매끈한 액정.")}
+        ${card("후면 각인","황실 비행단(제2기동폭격부대)의 금빛 문장.")}
+        ${card("사용자","주한성 · IMPERIAL")}
+      `);
+      break;
+
+    case "battery":
+      page("배터리","Power Management",`
+        <div class="card">
+          <div class="metric" style="font-size:60px">98%</div>
+          <div class="storage-bar"><i style="width:98%"></i></div>
+          <p>늘 완벽하게 충전된 상태를 선호합니다.</p>
+        </div>
+        <div class="notice">캐릭터 설정상의 배터리 잔량입니다.</div>
+      `);
+      break;
+
+    case "storage":
+      page("저장공간","Device Storage",`
+        <div class="card">
+          <div class="metric">180 GB</div>
+          <small>총 2 TB</small>
+          <div class="storage-bar"><i></i></div>
+          <p>약 9% 사용 중</p>
+        </div>
+        ${card("사진 관리","불필요한 스크린샷은 용무가 끝나는 즉시 삭제합니다.")}
+      `);
+      break;
+
+    case "notifications":
+      page("알림","Notification Policy",`
+        ${card("Duchess","메인 시스템 1급 경보 · 소리 및 진동 허용")}
+        ${card("한주현","연락 · 소리 및 진동 허용")}
+        ${card("그 외 모든 앱 및 연락처","무음 · 알림 배지 숨김")}
+      `);
+      break;
+
+    case "wallpapers":
+      page("배경화면","Wallpaper Archive",`
+        ${list(
+          row("잠금화면","상공 3km의 밤하늘","gallery","lock-wallpaper") +
+          row("홈 화면","조수석에서 잠든 한주현","gallery","home-wallpaper")
+        )}
+      `);
+      break;
+
+    case "lock-wallpaper":
+      detail("잠금화면","Wallpaper Archive","plane",
+        "상공 3km에서 내려다본 짙은 밤하늘과 구름의 경계선. 확대하면 구름 아래로 폴라리스의 미등이 아주 작게 빛나고 있습니다.");
+      break;
+
+    case "home-wallpaper":
+      detail("홈 화면","Wallpaper Archive","user",
+        "조수석에서 잠든 한주현의 옆모습. 한성의 캐시미어 코트를 덮고 있으며, 창밖 가로등 불빛이 그녀의 속눈썹에 내려앉은 순간.");
+      break;
+
+    case "security":
+      page("보안","Privacy & Security",`
+        ${card("W 앨범",authorized.album ? "현재 열람 인증됨" : "암호 잠금 상태")}
+        ${card("메모장",authorized.notes ? "현재 열람 인증됨" : "비밀번호 보호 상태")}
+        <button class="primary" data-action="relock-all">
+          ${icon("lock")} 개인 영역 다시 잠그기
+        </button>
+        <div class="notice">
+          이 HTML은 열람용 모의 단말기입니다.
+          실제 파일 암호화나 생체 인증을 제공하지 않습니다.
+        </div>
+      `);
+      break;
+
+    default:
+      renderMissing();
+  }
+}
+
+/* ==========================================
+   NAVIGATION STATE
+   ========================================== */
+
+let stack = ["lock"];
+
+function currentRoute() {
+  return stack[stack.length - 1];
+}
+
+function activateScreen(id) {
+  const target = document.getElementById(id);
+  if (!target) return;
+
+  document.querySelectorAll(".screen").forEach(screen => {
+    const active = screen === target;
+    screen.classList.toggle("active",active);
+    screen.setAttribute("aria-hidden",String(!active));
+    screen.inert = !active;
+  });
+}
+
+function renderCurrent() {
+  const route = currentRoute();
+
+  if (route === "lock") {
+    activateScreen("lock");
+    updateClock();
+    return;
+  }
+
+  if (route === "home") {
+    activateScreen("home");
+    return;
+  }
+
+  renderRoute(route);
+  activateScreen("page");
+
+  const scroll = document.querySelector("#page .scroll");
+  if (scroll) scroll.scrollTop = 0;
+}
+
+function openScreen(route) {
+  if (typeof route !== "string" || !route) return;
+  if (route === currentRoute()) return;
+
+  if (currentRoute() === "lock") return;
+
+  stack.push(route);
+  renderCurrent();
+}
+
+function goBack() {
+  if (stack.length > 1) {
+    stack.pop();
+    renderCurrent();
+  }
+}
+
+function goHome() {
+  if (currentRoute() === "lock") return;
+  stack = ["home"];
+  renderCurrent();
+}
+
+function lockDevice() {
+  authorized.album = false;
+  authorized.notes = false;
+  stack = ["lock"];
+  renderCurrent();
+}
+
+function unlockDevice() {
+  stack = ["home"];
+  renderCurrent();
+}
+
+function movePhoto(albumId, index, direction) {
+  const album = photos[albumId];
+  if (!album || !album.length) return;
+
+  const next = (index + direction + album.length) % album.length;
+  stack[stack.length - 1] = `photo:${albumId}:${next}`;
+  renderCurrent();
+}
+
+/* ==========================================
+   EVENT DELEGATION
+   One click handler for all dynamic UI.
+   ========================================== */
+
+document.getElementById("phone").addEventListener("click", event => {
+  const target = event.target.closest("button[data-open],button[data-action]");
+  if (!target) return;
+
+  const parentScreen = target.closest(".screen");
+  if (parentScreen && !parentScreen.classList.contains("active")) return;
+
+  const route = target.dataset.open;
+  const action = target.dataset.action;
+
+  if (route) {
+    openScreen(route);
+    return;
+  }
+
+  switch(action) {
+    case "back":
+      goBack();
+      break;
+
+    case "home":
+      goHome();
+      break;
+
+    case "lock":
+      lockDevice();
+      break;
+
+    case "unlock":
+      unlockDevice();
+      break;
+
+    case "authorize":
+      if (target.dataset.value === "album") {
+        authorized.album = true;
+      } else if (target.dataset.value === "notes") {
+        authorized.notes = true;
+      }
+      renderCurrent();
+      break;
+
+    case "relock-notes":
+      authorized.notes = false;
+      renderCurrent();
+      break;
+
+    case "relock-all":
+      authorized.album = false;
+      authorized.notes = false;
+      renderCurrent();
+      break;
+
+    case "photo-prev":
+      movePhoto(target.dataset.album,Number(target.dataset.index),-1);
+      break;
+
+    case "photo-next":
+      movePhoto(target.dataset.album,Number(target.dataset.index),1);
+      break;
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    goBack();
+  }
+});
+
+/* ==========================================
+   REAL-TIME CLOCK
+   Independent from application navigation.
+   ========================================== */
+
+function updateClock() {
+  try {
+    const now = new Date();
+    const time = String(now.getHours()).padStart(2,"0") +
+      ":" + String(now.getMinutes()).padStart(2,"0");
+
+    const statusTime = document.getElementById("statusTime");
+    const lockTime = document.getElementById("lockTime");
+    const lockDate = document.getElementById("lockDate");
+
+    if (statusTime) statusTime.textContent = time;
+    if (lockTime) lockTime.textContent = time;
+
+    if (lockDate) {
+      lockDate.textContent = now.toLocaleDateString("ko-KR",{
+        month:"long",
+        day:"numeric",
+        weekday:"long"
+      });
+    }
+  } catch (error) {
+    console.warn("Clock display unavailable.",error);
+  }
+}
+
+/* INITIALIZATION */
+
+renderLock();
+renderHome();
+renderCurrent();
+updateClock();
+setInterval(updateClock,1000);
+
+</script>
+</body>
+</html>
